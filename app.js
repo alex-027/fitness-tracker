@@ -75,9 +75,44 @@ $$(".tabbtn").forEach(btn => {
   });
 });
 
+/* ---------- Custom exercise names (user can rename any exercise) ---------- */
+const CUSTOM_KEY = "ff-custom-exercises";
+const customNames = loadJSON(CUSTOM_KEY, {});
+function saveCustomNames() { saveJSON(CUSTOM_KEY, customNames); }
+function getCustomName(key, fallback) { return customNames[key]?.name || fallback; }
+function getCustomTerm(key, fallback) { return customNames[key]?.term || fallback; }
+
 /* ---------- Image fetching (Wikimedia Commons, cached offline as dataURL) ---------- */
 const IMAGE_CACHE_KEY = "ff-images";
 const imageCache = loadJSON(IMAGE_CACHE_KEY, {});
+
+function promptRename(key, imageCacheId, currentName, onDone) {
+  const input = prompt("Übung umbenennen:", currentName);
+  if (input === null) return;
+  const trimmed = input.trim();
+  if (!trimmed || trimmed === currentName) return;
+  customNames[key] = { name: trimmed, term: trimmed };
+  saveCustomNames();
+  delete imageCache[imageCacheId];
+  saveJSON(IMAGE_CACHE_KEY, imageCache);
+  onDone();
+}
+
+function buildNameRow(name, onEdit) {
+  const row = document.createElement("div");
+  row.className = "ex-name-row";
+  const p = document.createElement("p");
+  p.className = "ex-name";
+  p.textContent = name;
+  const btn = document.createElement("button");
+  btn.className = "edit-btn";
+  btn.type = "button";
+  btn.setAttribute("aria-label", "Übung umbenennen");
+  btn.textContent = "✏️";
+  btn.addEventListener("click", onEdit);
+  row.append(p, btn);
+  return row;
+}
 
 function svgPlaceholder(emoji) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="var(--surface-2, #EFE3D3)"/><text x="28" y="35" font-size="24" text-anchor="middle">${emoji}</text></svg>`;
@@ -178,17 +213,25 @@ function renderMorning() {
       return;
     }
     const item = getMorningItem(ex.id);
+    const nameKey = `m-${ex.id}`;
+    const name = getCustomName(nameKey, ex.name);
+    const term = getCustomTerm(nameKey, ex.term);
+
     const card = document.createElement("div");
     card.className = "card ex-card" + (item.checked ? " done" : "");
 
     const img = document.createElement("img");
     img.className = "ex-img";
-    img.alt = ex.name;
-    getExerciseImage(ex.id, ex.term, ex.emoji, img);
+    img.alt = name;
+    getExerciseImage(ex.id, term, ex.emoji, img);
 
     const body = document.createElement("div");
     body.className = "ex-body";
-    body.innerHTML = `<p class="ex-name">${ex.name}</p><p class="ex-sub">${ex.sub}</p>`;
+    body.appendChild(buildNameRow(name, () => promptRename(nameKey, ex.id, name, renderMorning)));
+    const sub = document.createElement("p");
+    sub.className = "ex-sub";
+    sub.textContent = ex.sub;
+    body.appendChild(sub);
 
     const actions = document.createElement("div");
     actions.className = "ex-actions";
@@ -419,6 +462,10 @@ function renderGym() {
     const state = getGymExerciseState(activeGymDay, ex.id);
     const done = isGymExerciseDone(state);
 
+    const nameKey = `g-${activeGymDay}-${ex.id}`;
+    const name = getCustomName(nameKey, ex.name);
+    const term = getCustomTerm(nameKey, ex.term);
+
     const card = document.createElement("div");
     card.className = "card gym-ex";
 
@@ -427,12 +474,12 @@ function renderGym() {
 
     const img = document.createElement("img");
     img.className = "ex-img";
-    img.alt = ex.name;
-    getExerciseImage(`gym-${ex.id}`, ex.term, ex.emoji, img);
+    img.alt = name;
+    getExerciseImage(`gym-${ex.id}`, term, ex.emoji, img);
 
     const body = document.createElement("div");
     body.className = "ex-body";
-    body.innerHTML = `<p class="ex-name">${ex.name}</p>`;
+    body.appendChild(buildNameRow(name, () => promptRename(nameKey, `gym-${ex.id}`, name, renderGym)));
 
     const checkbox = document.createElement("div");
     checkbox.className = "checkbox auto" + (done ? " checked" : "");
