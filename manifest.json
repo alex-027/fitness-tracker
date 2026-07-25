@@ -1,0 +1,12 @@
+{
+  "name": "Fit",
+  "short_name": "Fit",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F6EEE4",
+  "theme_color": "#F6EEE4",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

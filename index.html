@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6EEE4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fit">
+<title>Fit</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-512.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+
+  <header class="topbar">
+    <span class="brand">💪 Fit</span>
+    <button id="themeToggle" class="icon-btn" aria-label="Dark Mode umschalten">🌙</button>
+  </header>
+
+  <div class="quote-banner">
+    <p id="quoteText"></p>
+    <button id="quoteShuffle" class="icon-btn small" aria-label="Neuer Spruch">🔀</button>
+  </div>
+
+  <main id="main">
+
+    <section id="tab-morning" class="tab-panel active">
+      <div id="morning-list" class="list"></div>
+    </section>
+
+    <section id="tab-gym" class="tab-panel">
+      <div class="subtabs" id="gym-subtabs">
+        <button data-day="mi" class="subtab active">Oberkörper<span>Mittwoch</span></button>
+        <button data-day="sa" class="subtab">Oberkörper<span>Samstag</span></button>
+        <button data-day="so" class="subtab">Beine<span>Sonntag</span></button>
+      </div>
+      <div id="gym-list" class="list"></div>
+    </section>
+
+    <section id="tab-running" class="tab-panel">
+      <form id="run-form" class="card run-form">
+        <div class="run-inputs">
+          <label>Distanz (km)
+            <input type="number" id="run-distance" inputmode="decimal" step="0.01" min="0" placeholder="5.0">
+          </label>
+          <label>Dauer (min)
+            <input type="number" id="run-duration" inputmode="decimal" step="0.5" min="0" placeholder="30">
+          </label>
+          <label>Puls (bpm)
+            <input type="number" id="run-hr" inputmode="numeric" step="1" min="0" placeholder="150">
+          </label>
+        </div>
+        <div class="pace-display">
+          <span class="pace-label">Pace</span>
+          <span class="pace-value" id="run-pace">–:–– /km</span>
+        </div>
+        <button type="submit" class="primary-btn">Lauf speichern</button>
+      </form>
+      <div id="run-list" class="list"></div>
+    </section>
+
+  </main>
+
+  <nav class="tabbar">
+    <button data-tab="morning" class="tabbtn active"><span class="ti">🌅</span>Morgenroutine</button>
+    <button data-tab="gym" class="tabbtn"><span class="ti">🏋️</span>Gym</button>
+    <button data-tab="running" class="tabbtn"><span class="ti">🏃</span>Laufen</button>
+  </nav>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>
